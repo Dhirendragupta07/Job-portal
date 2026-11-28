@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrismGrade Studio | Professional Web Color Grading Suite</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+    <div id="app" class="studio-container">
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-brand">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-compact-disc brand-icon"></i>
+                </div>
+                <div class="brand-text">
+                    <span class="brand-title">PRISM<span class="highlight">GRADE</span></span>
+                    <span class="brand-subtitle">STUDIO PRO v2.5</span>
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="nav-controls">
+                <label for="image-upload" class="btn btn-secondary nav-btn" title="Open Custom Image">
+                    <i class="fa-solid fa-folder-open"></i> Open Image
+                </label>
+                <input type="file" id="image-upload" accept="image/*" style="display: none;">
+
+                <button id="btn-sample-select" class="btn btn-secondary nav-btn" title="Choose Sample Image">
+                    <i class="fa-solid fa-images"></i> Samples
+                </button>
+
+                <div class="nav-divider"></div>
+
+                <!-- Compare Views -->
+                <div class="btn-group" role="group">
+                    <button id="view-mode-single" class="btn btn-icon active" title="Single View">
+                        <i class="fa-solid fa-square"></i>
+                    </button>
+                    <button id="view-mode-split" class="btn btn-icon" title="Split Wipe (Before/After)">
+                        <i class="fa-solid fa-table-columns"></i>
+                    </button>
+                    <button id="view-mode-side" class="btn btn-icon" title="Side-by-Side Compare">
+                        <i class="fa-solid fa-arrows-split-up-and-left"></i>
+                    </button>
+                </div>
+
+                <div class="nav-divider"></div>
+
+                <!-- Undo / Redo / Reset -->
+                <button id="btn-undo" class="btn btn-icon" title="Undo (Ctrl+Z)" disabled>
+                    <i class="fa-solid fa-rotate-left"></i>
+                </button>
+                <button id="btn-redo" class="btn btn-icon" title="Redo (Ctrl+Y)" disabled>
+                    <i class="fa-solid fa-rotate-right"></i>
+                </button>
+                <button id="btn-reset" class="btn btn-secondary nav-btn" title="Reset All Adjustments">
+                    <i class="fa-solid fa-arrows-rotate"></i> Reset All
+                </button>
+            </div>
+
+            <!-- Export Actions -->
+            <div class="nav-actions">
+                <button id="btn-toggle-scopes" class="btn btn-secondary nav-btn scope-toggle-btn active">
+                    <i class="fa-solid fa-chart-simple"></i> Scopes
+                </button>
+                <button id="btn-export-image" class="btn btn-primary nav-btn">
+                    <i class="fa-solid fa-download"></i> Export Image
+                </button>
+                <button id="btn-export-lut" class="btn btn-accent nav-btn" title="Export 3D LUT (.cube)">
+                    <i class="fa-solid fa-cube"></i> Export 3D LUT
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Studio Body -->
+        <main class="studio-body">
+            <!-- Left Sidebar: Presets & History -->
+            <aside class="sidebar left-sidebar" id="left-sidebar">
+                <div class="sidebar-tabs">
+                    <button class="tab-btn active" data-tab="tab-presets">Presets</button>
+                    <button class="tab-btn" data-tab="tab-user-presets">My Look</button>
+                    <button class="tab-btn" data-tab="tab-history">History</button>
+                </div>
+
+                <div class="sidebar-content">
+                    <!-- Presets Gallery Tab -->
+                    <div class="tab-pane active" id="tab-presets">
+                        <div class="preset-category">
+                            <span class="category-title">Cinematic Looks</span>
+                            <div class="preset-grid" id="preset-grid-cinematic"></div>
+                        </div>
+
+                        <div class="preset-category">
+                            <span class="category-title">Film Emulation</span>
+                            <div class="preset-grid" id="preset-grid-film"></div>
+                        </div>
+
+                        <div class="preset-category">
+                            <span class="category-title">Creative & Mood</span>
+                            <div class="preset-grid" id="preset-grid-creative"></div>
+                        </div>
+                    </div>
+
+                    <!-- User Presets Tab -->
+                    <div class="tab-pane" id="tab-user-presets">
+                        <div class="user-presets-header">
+                            <button id="btn-save-preset" class="btn btn-primary btn-full">
+                                <i class="fa-solid fa-plus"></i> Save Current Look
+                            </button>
+                        </div>
+                        <div class="preset-grid" id="preset-grid-user">
+                            <div class="empty-state">No saved custom looks yet. Click above to save your grade.</div>
+                        </div>
+                    </div>
+
+                    <!-- History Tab -->
+                    <div class="tab-pane" id="tab-history">
+                        <ul class="history-list" id="history-list">
+                            <li class="history-item active">Original Image</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <button class="sidebar-collapse-btn" id="left-collapse-btn" title="Toggle Sidebar">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+            </aside>
+
+            <!-- Center Viewport / Canvas Container -->
+            <section class="viewport-container" id="viewport-container">
+                <!-- Top Canvas Toolbar -->
+                <div class="viewport-toolbar">
+                    <div class="toolbar-left">
+                        <span id="current-image-name" class="image-name-badge">
+                            <i class="fa-solid fa-image"></i> Sample: Cinematic Portrait
+                        </span>
+                        <span id="image-dimensions" class="meta-badge">1920 x 1080</span>
+                    </div>
+                    <div class="toolbar-center">
+                        <div class="zoom-controls">
+                            <button id="btn-zoom-out" class="btn-tool"><i class="fa-solid fa-minus"></i></button>
+                            <span id="zoom-level-text">Fit</span>
+                            <button id="btn-zoom-in" class="btn-tool"><i class="fa-solid fa-plus"></i></button>
+                            <button id="btn-zoom-fit" class="btn-tool-text">Fit</button>
+                            <button id="btn-zoom-100" class="btn-tool-text">100%</button>
+                        </div>
+                    </div>
+                    <div class="toolbar-right">
+                        <button id="btn-toggle-fullscreen" class="btn-tool" title="Toggle Fullscreen">
+                            <i class="fa-solid fa-expand"></i>
+                        </button>
+                        <button id="btn-hold-before" class="btn-tool-text hold-before-btn" title="Click & Hold to view Original">
+                            Hold for Original
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Canvas Wrapper -->
+                <div class="canvas-wrapper" id="canvas-wrapper">
+                    <div class="canvas-viewport" id="canvas-viewport">
+                        <!-- Main Canvas for Rendering Graded Image -->
+                        <canvas id="main-canvas"></canvas>
+                        
+                        <!-- Side-by-Side / Split Canvas -->
+                        <canvas id="compare-canvas" class="hidden"></canvas>
+
+                        <!-- Split Wipe Handle Overlay -->
+                        <div id="split-wipe-container" class="split-wipe-container hidden">
+                            <div class="split-line" id="split-line">
+                                <div class="split-handle">
+                                    <i class="fa-solid fa-arrows-left-right"></i>
+                                </div>
+                            </div>
+                            <span class="wipe-label label-before">BEFORE</span>
+                            <span class="wipe-label label-after">AFTER</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Inspector Sidebar (Color Grading Controls) -->
+            <aside class="sidebar right-sidebar" id="right-sidebar">
+                <div class="inspector-tabs">
+                    <button class="inspector-tab active" data-pane="pane-primary" title="Primary Adjustments">
+                        <i class="fa-solid fa-sliders"></i> Primary
+                    </button>
+                    <button class="inspector-tab" data-pane="pane-wheels" title="3-Way Color Wheels">
+                        <i class="fa-solid fa-palette"></i> Wheels
+                    </button>
+                    <button class="inspector-tab" data-pane="pane-curves" title="RGB Tone Curves">
+                        <i class="fa-solid fa-chart-line"></i> Curves
+                    </button>
+                    <button class="inspector-tab" data-pane="pane-hsl" title="HSL Color Mixer">
+                        <i class="fa-solid fa-circle-half-stroke"></i> HSL
+                    </button>
+                    <button class="inspector-tab" data-pane="pane-split" title="Split Toning">
+                        <i class="fa-solid fa-circle-dot"></i> Split
+                    </button>
+                    <button class="inspector-tab" data-pane="pane-fx" title="Effects & Details">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i> FX
+                    </button>
+                </div>
+
+                <div class="inspector-body">
+                    <!-- Pane 1: Primary Controls -->
+                    <div class="inspector-pane active" id="pane-primary">
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>White Balance</span>
+                                <button class="btn-reset-section" data-section="wb" title="Reset WB"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-temp">Temperature (K)</label>
+                                    <span class="slider-val" id="val-temp">0</span>
+                                </div>
+                                <input type="range" id="slider-temp" min="-100" max="100" value="0" class="gradient-temp">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-tint">Tint</label>
+                                    <span class="slider-val" id="val-tint">0</span>
+                                </div>
+                                <input type="range" id="slider-tint" min="-100" max="100" value="0" class="gradient-tint">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>Tone & Light</span>
+                                <button class="btn-reset-section" data-section="tone" title="Reset Tone"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-exposure">Exposure</label>
+                                    <span class="slider-val" id="val-exposure">0.00</span>
+                                </div>
+                                <input type="range" id="slider-exposure" min="-3" max="3" step="0.05" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-contrast">Contrast</label>
+                                    <span class="slider-val" id="val-contrast">0</span>
+                                </div>
+                                <input type="range" id="slider-contrast" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-highlights">Highlights</label>
+                                    <span class="slider-val" id="val-highlights">0</span>
+                                </div>
+                                <input type="range" id="slider-highlights" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-shadows">Shadows</label>
+                                    <span class="slider-val" id="val-shadows">0</span>
+                                </div>
+                                <input type="range" id="slider-shadows" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-whites">Whites</label>
+                                    <span class="slider-val" id="val-whites">0</span>
+                                </div>
+                                <input type="range" id="slider-whites" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-blacks">Blacks</label>
+                                    <span class="slider-val" id="val-blacks">0</span>
+                                </div>
+                                <input type="range" id="slider-blacks" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>Color Presence</span>
+                                <button class="btn-reset-section" data-section="presence" title="Reset Saturation"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-vibrance">Vibrance</label>
+                                    <span class="slider-val" id="val-vibrance">0</span>
+                                </div>
+                                <input type="range" id="slider-vibrance" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-saturation">Saturation</label>
+                                    <span class="slider-val" id="val-saturation">0</span>
+                                </div>
+                                <input type="range" id="slider-saturation" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 2: 3-Way Color Wheels -->
+                    <div class="inspector-pane" id="pane-wheels">
+                        <div class="wheels-header">
+                            <span>3-WAY COLOR WHEELS</span>
+                            <button id="btn-reset-wheels" class="btn-text" title="Reset Color Wheels">Reset All Wheels</button>
+                        </div>
+                        
+                        <div class="wheels-container">
+                            <!-- Lift (Shadows) -->
+                            <div class="wheel-box" data-wheel="lift">
+                                <div class="wheel-title">
+                                    <span>LIFT</span>
+                                    <span class="wheel-sub">SHADOWS</span>
+                                </div>
+                                <div class="color-wheel-canvas-wrap">
+                                    <canvas class="wheel-canvas" id="wheel-canvas-lift" width="160" height="160"></canvas>
+                                    <div class="wheel-puck" id="puck-lift"></div>
+                                </div>
+                                <div class="wheel-luma">
+                                    <i class="fa-solid fa-sun icon-sm"></i>
+                                    <input type="range" id="luma-lift" min="-100" max="100" value="0" title="Lift Master Luminance">
+                                </div>
+                            </div>
+
+                            <!-- Gamma (Midtones) -->
+                            <div class="wheel-box" data-wheel="gamma">
+                                <div class="wheel-title">
+                                    <span>GAMMA</span>
+                                    <span class="wheel-sub">MIDTONES</span>
+                                </div>
+                                <div class="color-wheel-canvas-wrap">
+                                    <canvas class="wheel-canvas" id="wheel-canvas-gamma" width="160" height="160"></canvas>
+                                    <div class="wheel-puck" id="puck-gamma"></div>
+                                </div>
+                                <div class="wheel-luma">
+                                    <i class="fa-solid fa-sun icon-sm"></i>
+                                    <input type="range" id="luma-gamma" min="-100" max="100" value="0" title="Gamma Master Luminance">
+                                </div>
+                            </div>
+
+                            <!-- Gain (Highlights) -->
+                            <div class="wheel-box" data-wheel="gain">
+                                <div class="wheel-title">
+                                    <span>GAIN</span>
+                                    <span class="wheel-sub">HIGHLIGHTS</span>
+                                </div>
+                                <div class="color-wheel-canvas-wrap">
+                                    <canvas class="wheel-canvas" id="wheel-canvas-gain" width="160" height="160"></canvas>
+                                    <div class="wheel-puck" id="puck-gain"></div>
+                                </div>
+                                <div class="wheel-luma">
+                                    <i class="fa-solid fa-sun icon-sm"></i>
+                                    <input type="range" id="luma-gain" min="-100" max="100" value="0" title="Gain Master Luminance">
+                                </div>
+                            </div>
+
+                            <!-- Offset (Global) -->
+                            <div class="wheel-box" data-wheel="offset">
+                                <div class="wheel-title">
+                                    <span>OFFSET</span>
+                                    <span class="wheel-sub">GLOBAL</span>
+                                </div>
+                                <div class="color-wheel-canvas-wrap">
+                                    <canvas class="wheel-canvas" id="wheel-canvas-offset" width="160" height="160"></canvas>
+                                    <div class="wheel-puck" id="puck-offset"></div>
+                                </div>
+                                <div class="wheel-luma">
+                                    <i class="fa-solid fa-sun icon-sm"></i>
+                                    <input type="range" id="luma-offset" min="-100" max="100" value="0" title="Offset Master Luminance">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 3: RGB Tone Curves -->
+                    <div class="inspector-pane" id="pane-curves">
+                        <div class="curves-header">
+                            <div class="curve-channel-selector">
+                                <button class="btn-channel channel-rgb active" data-channel="rgb">RGB</button>
+                                <button class="btn-channel channel-red" data-channel="r">Red</button>
+                                <button class="btn-channel channel-green" data-channel="g">Green</button>
+                                <button class="btn-channel channel-blue" data-channel="b">Blue</button>
+                            </div>
+                            <button id="btn-reset-curve" class="btn-reset-section" title="Reset Current Curve">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+
+                        <div class="curve-canvas-wrap">
+                            <canvas id="curve-canvas" width="280" height="280"></canvas>
+                            <span class="curve-axis-label axis-y">OUTPUT</span>
+                            <span class="curve-axis-label axis-x">INPUT</span>
+                        </div>
+
+                        <div class="curve-info">
+                            <p class="help-text"><i class="fa-solid fa-info-circle"></i> Click curve line to add control points. Drag to adjust tone spline. Double-click point to remove.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pane 4: HSL Color Mixer -->
+                    <div class="inspector-pane" id="pane-hsl">
+                        <div class="hsl-header">
+                            <div class="hsl-subtabs">
+                                <button class="hsl-subtab active" data-mode="hue">Hue Shift</button>
+                                <button class="hsl-subtab" data-mode="sat">Saturation</button>
+                                <button class="hsl-subtab" data-mode="lum">Luminance</button>
+                            </div>
+                            <button id="btn-reset-hsl" class="btn-reset-section" title="Reset HSL Mixer">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </div>
+
+                        <!-- 8 HSL Color Channels -->
+                        <div class="hsl-sliders-container" id="hsl-sliders"></div>
+                    </div>
+
+                    <!-- Pane 5: Split Toning -->
+                    <div class="inspector-pane" id="pane-split">
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span style="color: #60a5fa;"><i class="fa-solid fa-moon"></i> Shadows Toning</span>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-split-shadow-hue">Hue</label>
+                                    <span class="slider-val" id="val-split-shadow-hue">210°</span>
+                                </div>
+                                <input type="range" id="slider-split-shadow-hue" min="0" max="360" value="210" class="gradient-hue">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-split-shadow-sat">Saturation</label>
+                                    <span class="slider-val" id="val-split-shadow-sat">0</span>
+                                </div>
+                                <input type="range" id="slider-split-shadow-sat" min="0" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span style="color: #f59e0b;"><i class="fa-solid fa-sun"></i> Highlights Toning</span>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-split-high-hue">Hue</label>
+                                    <span class="slider-val" id="val-split-high-hue">40°</span>
+                                </div>
+                                <input type="range" id="slider-split-high-hue" min="0" max="360" value="40" class="gradient-hue">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-split-high-sat">Saturation</label>
+                                    <span class="slider-val" id="val-split-high-sat">0</span>
+                                </div>
+                                <input type="range" id="slider-split-high-sat" min="0" max="100" value="0">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-split-balance">Balance</label>
+                                    <span class="slider-val" id="val-split-balance">0</span>
+                                </div>
+                                <input type="range" id="slider-split-balance" min="-100" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pane 6: Effects & Details -->
+                    <div class="inspector-pane" id="pane-fx">
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>Vignette</span>
+                                <button class="btn-reset-section" data-section="vignette" title="Reset Vignette"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-vignette-amount">Amount</label>
+                                    <span class="slider-val" id="val-vignette-amount">0</span>
+                                </div>
+                                <input type="range" id="slider-vignette-amount" min="-100" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-vignette-mid">Midpoint</label>
+                                    <span class="slider-val" id="val-vignette-mid">50</span>
+                                </div>
+                                <input type="range" id="slider-vignette-mid" min="0" max="100" value="50">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-vignette-feather">Feather</label>
+                                    <span class="slider-val" id="val-vignette-feather">50</span>
+                                </div>
+                                <input type="range" id="slider-vignette-feather" min="0" max="100" value="50">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>Film Grain & Texture</span>
+                                <button class="btn-reset-section" data-section="grain" title="Reset Grain"><i class="fa-solid fa-rotate-left"></i></button>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-grain-amount">Film Grain Amount</label>
+                                    <span class="slider-val" id="val-grain-amount">0</span>
+                                </div>
+                                <input type="range" id="slider-grain-amount" min="0" max="100" value="0">
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-grain-size">Grain Size</label>
+                                    <span class="slider-val" id="val-grain-size">1.5</span>
+                                </div>
+                                <input type="range" id="slider-grain-size" min="1" max="5" step="0.5" value="1.5">
+                            </div>
+                        </div>
+
+                        <div class="control-section">
+                            <div class="section-title">
+                                <span>Detail Enhancement</span>
+                            </div>
+                            <div class="control-group">
+                                <div class="slider-header">
+                                    <label for="slider-sharpness">Sharpness / Clarity</label>
+                                    <span class="slider-val" id="val-sharpness">0</span>
+                                </div>
+                                <input type="range" id="slider-sharpness" min="0" max="100" value="0">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Bottom Visual Scopes Dock -->
+        <footer class="scope-dock" id="scope-dock">
+            <div class="scope-dock-header">
+                <div class="scope-tabs">
+                    <button class="scope-tab-btn active" data-scope="all">All Scopes</button>
+                    <button class="scope-tab-btn" data-scope="histogram">Histogram</button>
+                    <button class="scope-tab-btn" data-scope="parade">RGB Parade</button>
+                    <button class="scope-tab-btn" data-scope="waveform">Waveform</button>
+                    <button class="scope-tab-btn" data-scope="vectorscope">Vectorscope</button>
+                </div>
+                <div class="scope-actions">
+                    <span class="scope-info"><i class="fa-solid fa-bolt"></i> Live Real-Time Telemetry</span>
+                    <button id="btn-minimize-scopes" class="btn-icon-sm" title="Minimize Scopes">
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="scope-grid" id="scope-grid">
+                <div class="scope-card" id="scope-card-histogram">
+                    <div class="scope-card-title">HISTOGRAM</div>
+                    <canvas id="scope-canvas-histogram" class="scope-canvas"></canvas>
+                </div>
+
+                <div class="scope-card" id="scope-card-parade">
+                    <div class="scope-card-title">RGB PARADE</div>
+                    <canvas id="scope-canvas-parade" class="scope-canvas"></canvas>
+                </div>
+
+                <div class="scope-card" id="scope-card-waveform">
+                    <div class="scope-card-title">LUMA WAVEFORM</div>
+                    <canvas id="scope-canvas-waveform" class="scope-canvas"></canvas>
+                </div>
+
+                <div class="scope-card" id="scope-card-vectorscope">
+                    <div class="scope-card-title">VECTORSCOPE (Cb/Cr)</div>
+                    <canvas id="scope-canvas-vectorscope" class="scope-canvas"></canvas>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Sample Image Selector Modal -->
+        <div class="modal-overlay hidden" id="modal-samples">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-images"></i> Select Sample Image</h3>
+                    <button class="modal-close" id="modal-samples-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="sample-grid">
+                        <div class="sample-card active" data-sample="portrait">
+                            <div class="sample-thumb portrait-thumb"></div>
+                            <span class="sample-title">Cinematic Portrait</span>
+                            <span class="sample-desc">Skin tone & soft dynamic lighting</span>
+                        </div>
+                        <div class="sample-card" data-sample="sunset">
+                            <div class="sample-thumb sunset-thumb"></div>
+                            <span class="sample-title">Golden Hour Sunset</span>
+                            <span class="sample-desc">High dynamic range highlights</span>
+                        </div>
+                        <div class="sample-card" data-sample="cyberpunk">
+                            <div class="sample-thumb cyberpunk-thumb"></div>
+                            <span class="sample-title">Neon Cyberpunk</span>
+                            <span class="sample-desc">Saturated blue & magenta lights</span>
+                        </div>
+                        <div class="sample-card" data-sample="nature">
+                            <div class="sample-thumb nature-thumb"></div>
+                            <span class="sample-title">Misty Forest</span>
+                            <span class="sample-desc">Deep greens & muted neutral shadows</span>
+                        </div>
+                        <div class="sample-card" data-sample="chart">
+                            <div class="sample-thumb chart-thumb"></div>
+                            <span class="sample-title">Color Calibration Chart</span>
+                            <span class="sample-desc">Macbeth style color target grid</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Export Modal -->
+        <div class="modal-overlay hidden" id="modal-export">
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3><i class="fa-solid fa-download"></i> Export Options</h3>
+                    <button class="modal-close" id="modal-export-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="export-options-form">
+                        <div class="control-group">
+                            <label for="export-filename">File Name</label>
+                            <input type="text" id="export-filename" class="input-text" value="PrismGrade_Export">
+                        </div>
+                        <div class="control-group">
+                            <label for="export-format">Image Format</label>
+                            <select id="export-format" class="input-select">
+                                <option value="png">PNG (Lossless High Quality)</option>
+                                <option value="jpeg">JPEG (Compressed)</option>
+                                <option value="webp">WebP (Modern Compact)</option>
+                            </select>
+                        </div>
+                        <div class="control-group">
+                            <label for="export-quality">JPEG / WebP Quality</label>
+                            <input type="range" id="export-quality" min="50" max="100" value="95">
+                            <span class="slider-val" id="val-export-quality">95%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="modal-export-cancel">Cancel</button>
+                    <button class="btn btn-primary" id="btn-do-export-image"><i class="fa-solid fa-download"></i> Download Image</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Notification Toast Container -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/samples.js"></script>
+    <script src="js/colorEngine.js"></script>
+    <script src="js/colorWheels.js"></script>
+    <script src="js/curves.js"></script>
+    <script src="js/scopes.js"></script>
+    <script src="js/lutExporter.js"></script>
+    <script src="js/presets.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

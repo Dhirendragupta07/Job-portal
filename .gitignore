@@ -1,0 +1,7 @@
+/build/
+/dist/
+/nbproject/private/
+*.class
+*.log
+hs_err_pid*.log
+replay_pid*.log
